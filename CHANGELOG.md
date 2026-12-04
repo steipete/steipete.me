@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Patch the RSS XML validator's quadratic-time denial of service, add a malformed-XML regression, and refresh compatible dependencies and pnpm within the 48-hour cooldown and Node 24 minimum. Thanks @dependabot. (#301, #302)
 - Keep legacy pagination on the all-years list and format listing dates in each post's configured timezone. Thanks @SebTardif. (#293, #294)
 - Patch Astro and XML-parser security advisories and refresh compatible dependencies, including PWA 2, within the 48-hour cooldown and Node 24 minimum. Thanks @dependabot. (#295–#299)
 
