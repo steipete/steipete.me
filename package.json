@@ -49,7 +49,7 @@
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.20",
     "@types/lodash.kebabcase": "^4.1.9",
-    "commitizen": "^4.3.2",
+    "commitizen": "^5.0.1",
     "cz-conventional-changelog": "^3.3.0",
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
