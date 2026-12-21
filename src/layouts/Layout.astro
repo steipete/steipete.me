@@ -6,7 +6,7 @@ import Analytics from "@/components/Analytics.astro";
 
 const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 
-export interface Props {
+interface Props {
   title?: string;
   author?: string;
   description?: string;
@@ -42,14 +42,12 @@ const socialImageURL = new URL(ogImage, Astro.url);
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- General Meta Tags -->
     <title>{title}</title>
     <meta name="title" content={title} />
     <meta name="description" content={description} />
     <meta name="author" content={author} />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content={pubDatetime ? "article" : "website"} />
     <meta property="og:site_name" content={SITE.title} />
     <meta property="og:title" content={title} />
@@ -57,7 +55,6 @@ const socialImageURL = new URL(ogImage, Astro.url);
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={socialImageURL} />
 
-    <!-- Article Published/Modified time -->
     {
       pubDatetime && (
         <meta
@@ -75,15 +72,12 @@ const socialImageURL = new URL(ogImage, Astro.url);
       )
     }
 
-    <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content={canonicalURL} />
     <meta property="twitter:title" content={title} />
     <meta property="twitter:description" content={description} />
     <meta property="twitter:image" content={socialImageURL} />
 
-    <!-- Enable RSS feed auto-discovery  -->
-    <!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery -->
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -94,9 +88,6 @@ const socialImageURL = new URL(ogImage, Astro.url);
     <meta name="theme-color" content="" />
 
     {
-      // If PUBLIC_GOOGLE_SITE_VERIFICATION is set in the environment variable,
-      // include google-site-verification tag in the heading
-      // Learn more: https://support.google.com/webmasters/answer/9008080#meta_tag_verification&zippy=%2Chtml-tag
       googleSiteVerification && (
         <meta
           name="google-site-verification"
@@ -112,8 +103,6 @@ const socialImageURL = new URL(ogImage, Astro.url);
     </script>
 
     <script is:inline src="/toggle-theme.js"></script>
-    
-    <!-- Twitter Widget Script -->
     <script is:inline async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
   </head>
   <body>

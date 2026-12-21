@@ -1,33 +1,16 @@
 ---
-import postFilter from "@/utils/postFilter";
-import { getCollection } from "astro:content";
 import type { GetStaticPaths } from "astro";
-import Card from "@/components/Card.astro";
-import Footer from "@/components/Footer.astro";
-import Header from "@/components/Header.astro";
-import Pagination from "@/components/Pagination.astro";
 import { SITE } from "@/config";
-import Layout from "@/layouts/Layout.astro";
-import Main from "@/layouts/Main.astro";
-import getSortedPosts from "@/utils/getSortedPosts";
+import PostList from "@/layouts/PostList.astro";
+import { getSortedPosts } from "@/utils/postFilter";
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = await getCollection("blog", postFilter);
-  return paginate(getSortedPosts(posts), { pageSize: SITE.postPerPage }).filter(({ params }) => params.page !== undefined);
+  // The archive owns /posts, so only emit subsequent pages here.
+  return paginate(await getSortedPosts(), { pageSize: SITE.postPerPage })
+    .filter(({ params }) => params.page !== undefined);
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
 ---
 
-<Layout title={`Posts | ${SITE.title}`}>
-  <Header />
-  <Main pageTitle="Posts" pageDesc="All the articles I've posted.">
-    <ul>
-      {page.data.map((data) => <Card {...data} />)}
-    </ul>
-  </Main>
-
-  <Pagination {page} />
-
-  <Footer noMarginTop={page.lastPage > 1} />
-</Layout>
+<PostList {page} />

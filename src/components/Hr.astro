@@ -1,12 +1,11 @@
 ---
-export interface Props {
+interface Props {
   noPadding?: boolean;
-  ariaHidden?: boolean;
 }
 
-const { noPadding = false, ariaHidden = true } = Astro.props;
+const { noPadding = false } = Astro.props;
 ---
 
 <div class={`max-w-3xl mx-auto ${noPadding ? "px-0" : "px-4"}`}>
-  <hr class="border-border" aria-hidden={ariaHidden} />
+  <hr class="border-border" aria-hidden="true" />
 </div>

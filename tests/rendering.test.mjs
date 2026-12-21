@@ -80,7 +80,7 @@ test("article schema has valid dates, duration, canonical identity and safe JSON
 
 test("site and person schemas do not invent article publication dates", () => {
   for (const type of ["Person", "WebSite"]) {
-    const schema = JSON.parse(structuredDataJson({ type, data: {} }));
+    const schema = JSON.parse(structuredDataJson({ type }));
     assert.equal(schema["@type"], type);
     assert.equal(schema.datePublished, undefined);
   }

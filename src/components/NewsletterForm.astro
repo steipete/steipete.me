@@ -1,18 +1,8 @@
----
-export interface Props {
-  variant?: "default" | "compact";
-}
+<div class="newsletter-box bg-muted/30 border border-border rounded-lg p-6 my-8">
+  <p class="text-sm text-foreground/70 mb-4">
+    New posts, shipping stories, and nerdy links straight to your inbox.
+  </p>
 
-const { variant = "default" } = Astro.props;
----
-
-<div class={variant === 'default' ? 'newsletter-box bg-muted/30 border border-border rounded-lg p-6 my-8' : 'newsletter-compact mt-6'}>
-  {variant === 'default' && (
-    <p class="text-sm text-foreground/70 mb-4">
-      New posts, shipping stories, and nerdy links straight to your inbox.
-    </p>
-  )}
-  
   <form
     action="https://buttondown.com/api/emails/embed-subscribe/steipete"
     method="post"
@@ -40,12 +30,10 @@ const { variant = "default" } = Astro.props;
       Subscribe
     </button>
   </form>
-  
-  {variant === 'default' && (
-    <p class="text-xs text-foreground/60 mt-3">
-      2× per month, pure signal, zero fluff.
-    </p>
-  )}
+
+  <p class="text-xs text-foreground/60 mt-3">
+    2× per month, pure signal, zero fluff.
+  </p>
 </div>
 
 <style>

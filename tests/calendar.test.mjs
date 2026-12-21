@@ -4,6 +4,18 @@ import test from "node:test";
 import { getPostDate } from "../src/utils/postDate.ts";
 import { serializeSitemapItem } from "../src/utils/sitemap.ts";
 
+function assertInBuildTimezones(code, expected) {
+  for (const TZ of ["UTC", "America/Los_Angeles", "Pacific/Kiritimati"]) {
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
+      cwd: new URL("../", import.meta.url),
+      env: { ...process.env, TZ },
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), expected, TZ);
+  }
+}
+
 test("archive year and month boundaries are independent of the build machine timezone", () => {
   const code = `
     import { postsByYear, postsByMonth } from './src/utils/groupPosts.ts';
@@ -13,49 +25,30 @@ test("archive year and month boundaries are independent of the build machine tim
     console.log(JSON.stringify(postsByYear(posts).map(([year, group]) =>
       [year, postsByMonth(group).map(([month, items]) => [month, items.map(post => post.id)])])));
   `;
-  for (const TZ of ["UTC", "America/Los_Angeles", "Pacific/Kiritimati"]) {
-    const result = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
-      cwd: new URL("../", import.meta.url),
-      env: { ...process.env, TZ },
-      encoding: "utf8",
-    });
-    assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(
-      JSON.parse(result.stdout),
-      [
-        [2026, [[1, [2, 3]]]],
-        [2025, [[12, [0, 1]]]],
-      ],
-      TZ,
-    );
-  }
+  assertInBuildTimezones(code, [
+    [2026, [[1, [2, 3]]]],
+    [2025, [[12, [0, 1]]]],
+  ]);
 });
 
 test("list and legacy dates stay on the Los Angeles day when the machine zone changes", () => {
   const code = `
     import { getPostDate } from './src/utils/postDate.ts';
     const samples = [
-      ["2014-05-06T00:45:00.000Z", undefined, "May 5", "5 May, 2014"],
-      ["2025-07-03T01:00:00+01:00", undefined, "Jul 2", "2 Jul, 2025"],
-      ["2026-01-01T00:30:00Z", "Asia/Tokyo", "Jan 1", "1 Jan, 2026"],
+      ["2014-05-06T00:45:00.000Z"],
+      ["2025-07-03T01:00:00+01:00"],
+      ["2026-01-01T00:30:00Z", "Asia/Tokyo"],
     ];
-    console.log(JSON.stringify(samples.map(([date, zone, listDay, legacy]) => {
+    console.log(JSON.stringify(samples.map(([date, zone]) => {
       const parsed = getPostDate(date, zone);
-      return [parsed.format("MMM D"), parsed.format("D MMM, YYYY"), listDay, legacy];
+      return [parsed.format("MMM D"), parsed.format("D MMM, YYYY")];
     })));
   `;
-  for (const TZ of ["UTC", "America/Los_Angeles", "Pacific/Kiritimati"]) {
-    const result = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
-      cwd: new URL("../", import.meta.url),
-      env: { ...process.env, TZ },
-      encoding: "utf8",
-    });
-    assert.equal(result.status, 0, result.stderr);
-    for (const [listDay, legacy, wantList, wantLegacy] of JSON.parse(result.stdout)) {
-      assert.equal(listDay, wantList, TZ);
-      assert.equal(legacy, wantLegacy, TZ);
-    }
-  }
+  assertInBuildTimezones(code, [
+    ["May 5", "5 May, 2014"],
+    ["Jul 2", "2 Jul, 2025"],
+    ["Jan 1", "1 Jan, 2026"],
+  ]);
 });
 
 test("publication calendar fields follow the configured display timezone", () => {

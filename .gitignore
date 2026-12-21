@@ -35,6 +35,3 @@ src/content/temp/
 *.njsproj
 *.sln
 *.sw?
-
-# jetbrains setting folder
-.idea/

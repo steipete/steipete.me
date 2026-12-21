@@ -1,23 +1,22 @@
 ---
-export interface Props {
+interface Props {
   id?: string;
-  href: string;
+  href: string | undefined;
   class?: string;
   ariaLabel?: string;
   title?: string;
-  disabled?: boolean;
 }
 
-const { id, href, class: className = "", ariaLabel, title, disabled = false } = Astro.props;
+const { id, href, class: className = "", ariaLabel, title } = Astro.props;
 ---
 
 {
-  disabled ? (
+  !href ? (
     <span
       id={id}
       class:list={["group inline-block", className]}
       title={title}
-      aria-disabled={disabled}
+      aria-disabled="true"
     >
       <slot />
     </span>

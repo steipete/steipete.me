@@ -1,27 +1,8 @@
 ---
-import IconBlueSky from "@/assets/icons/IconBlueSky.svg";
-import IconBrandX from "@/assets/icons/IconBrandX.svg";
-import IconFacebook from "@/assets/icons/IconFacebook.svg";
-import IconLinkedin from "@/assets/icons/IconLinkedin.svg";
-import IconMail from "@/assets/icons/IconMail.svg";
-import IconPinterest from "@/assets/icons/IconPinterest.svg";
-import IconTelegram from "@/assets/icons/IconTelegram.svg";
-import IconWhatsapp from "@/assets/icons/IconWhatsapp.svg";
+import { socialIcons } from "./socialIcons";
 import { SHARE_LINKS } from "@/constants";
 import LinkButton from "./LinkButton.astro";
 
-const URL = Astro.url;
-
-const iconMap = {
-  whatsapp: IconWhatsapp,
-  facebook: IconFacebook,
-  twitter: IconBrandX,
-  bluesky: IconBlueSky,
-  linkedin: IconLinkedin,
-  telegram: IconTelegram,
-  pinterest: IconPinterest,
-  mail: IconMail,
-};
 ---
 
 <div
@@ -31,10 +12,10 @@ const iconMap = {
   <div class="text-center flex flex-wrap gap-1">
     {
       SHARE_LINKS.map((social) => {
-        const IconComponent = iconMap[social.icon];
+        const IconComponent = socialIcons[social.icon];
         return (
           <LinkButton
-            href={`${social.href + URL}`}
+            href={`${social.href}${Astro.url}`}
             class="p-3 sm:p-2 hover:rotate-6"
             title={social.linkTitle}
           >

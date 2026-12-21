@@ -1,5 +1,5 @@
 import { BLOG_PATH } from "../config.ts";
-import { slugifyStr } from "./slugify.ts";
+import kebabCase from "lodash.kebabcase";
 
 export function getPath(id: string, filePath: string | undefined, includeBase = true) {
   const pathSegments = filePath
@@ -7,7 +7,7 @@ export function getPath(id: string, filePath: string | undefined, includeBase = 
     .split("/")
     .filter((path) => path !== "" && !path.startsWith("_"))
     .slice(0, -1)
-    .map(slugifyStr);
+    .map(kebabCase);
 
   const basePath = includeBase ? "/posts" : "";
 

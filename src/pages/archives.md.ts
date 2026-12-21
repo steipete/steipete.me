@@ -1,19 +1,13 @@
 import { postsByYear } from "@/utils/groupPosts";
 import { markdownResponse } from "@/utils/markdownResponse";
-import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
-import getSortedPosts from "@/utils/getSortedPosts";
+import { getSortedPosts } from "@/utils/postFilter";
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection("blog");
-  const sortedPosts = getSortedPosts(posts);
+  const posts = await getSortedPosts();
+  let markdownContent = `# Archives\n\nTotal posts: ${posts.length}\n\n## Posts by Year\n\n`;
 
-  let markdownContent = `# Archives\n\n`;
-  markdownContent += `Total posts: ${sortedPosts.length}\n\n`;
-
-  markdownContent += `## Posts by Year\n\n`;
-
-  for (const [year, yearPosts] of postsByYear(sortedPosts)) {
+  for (const [year, yearPosts] of postsByYear(posts)) {
     const count = yearPosts.length;
     markdownContent += `- [${year}](/posts.md#${year}) (${count} post${count !== 1 ? "s" : ""})\n`;
   }

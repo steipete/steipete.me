@@ -14,15 +14,17 @@ type ArticleData = Pick<
 
 export type StructuredDataProps =
   | { type: "BlogPosting"; data: ArticleData }
-  | { type: "Person" | "WebSite"; data: Record<string, never> };
+  | { type: "Person" | "WebSite" };
 
-export function structuredDataJson({ type, data }: StructuredDataProps): string {
+export function structuredDataJson(props: StructuredDataProps): string {
+  const { type } = props;
   const site = new URL(SITE.website).origin;
   const image = new URL(SITE.ogImage, SITE.website).href;
   const person = { "@type": "Person", name: SITE.author };
   const shared = { "@context": "https://schema.org", "@type": type };
   let schema;
   if (type === "BlogPosting") {
+    const { data } = props;
     schema = {
       ...shared,
       headline: data.title,
@@ -47,7 +49,7 @@ export function structuredDataJson({ type, data }: StructuredDataProps): string 
       ...shared,
       ...person,
       url: site,
-      image: image,
+      image,
       sameAs: SOCIALS.filter((social) => social.active && social.href.startsWith("https:")).map(
         (social) => social.href,
       ),

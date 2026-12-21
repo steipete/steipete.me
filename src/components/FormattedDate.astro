@@ -10,6 +10,4 @@ const { date, timezone } = Astro.props;
 const datetime = getPostDate(date, timezone);
 ---
 
-<time datetime={datetime.toISOString()}>
-  {datetime.format("D MMM, YYYY")}
-</time>
+<time datetime={datetime.toISOString()}>{datetime.format("D MMM, YYYY")}</time>

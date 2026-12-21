@@ -1,21 +1,6 @@
----
-// Analytics component for Vercel Analytics and Speed Insights
----
-
-<!-- Vercel Analytics -->
 <script>
-  if (typeof window !== 'undefined' && import.meta.env.PROD) {
-    import('@vercel/analytics').then(({ inject }) => {
-      inject();
-    });
-  }
-</script>
-
-<!-- Vercel Speed Insights -->
-<script>
-  if (typeof window !== 'undefined' && import.meta.env.PROD) {
-    import('@vercel/speed-insights').then(({ injectSpeedInsights }) => {
-      injectSpeedInsights();
-    });
+  if (import.meta.env.PROD) {
+    import("@vercel/analytics").then(({ inject }) => inject());
+    import("@vercel/speed-insights").then(({ injectSpeedInsights }) => injectSpeedInsights());
   }
 </script>
