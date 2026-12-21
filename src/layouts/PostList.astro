@@ -1,0 +1,31 @@
+---
+import type { Page } from "astro";
+import type { CollectionEntry } from "astro:content";
+import Card from "@/components/Card.astro";
+import Footer from "@/components/Footer.astro";
+import Header from "@/components/Header.astro";
+import Pagination from "@/components/Pagination.astro";
+import { SITE } from "@/config";
+import Layout from "./Layout.astro";
+import Main from "./Main.astro";
+
+interface Props {
+  page: Page<CollectionEntry<"blog">>;
+  tag?: { slug: string; name: string };
+}
+
+const { page, tag } = Astro.props;
+const title = tag ? `Tag: ${tag.name}` : "Posts";
+const description = tag ? `All the articles with the tag "${tag.name}".` : "All the articles I've posted.";
+---
+
+<Layout title={`${title} | ${SITE.title}`}>
+  <Header />
+  <Main pageTitle={tag ? "Tag:" : title} pageDesc={description} {tag}>
+    <ul>
+      {page.data.map((post) => <Card {...post} />)}
+    </ul>
+  </Main>
+  <Pagination {page} />
+  <Footer noMarginTop={page.lastPage > 1} />
+</Layout>

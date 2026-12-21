@@ -5,17 +5,15 @@ import { isPublished, type PublicationOptions } from "./postVisibility.ts";
 type Post = Pick<CollectionEntry<"blog">, "id" | "filePath" | "data">;
 
 export function getPostAliases(posts: Post[], options?: PublicationOptions) {
-  const canonicalPaths = new Set(posts.map((post) => getPath(post.id, post.filePath)));
-  const publishedPaths = new Set(
-    posts
-      .filter((post) => isPublished(post.data, options))
-      .map((post) => getPath(post.id, post.filePath)),
-  );
+  // Unpublished posts still reserve canonical paths and ambiguous aliases.
+  const routes = posts.map((post) => ({ post, destination: getPath(post.id, post.filePath) }));
+  const canonicalPaths = new Set(routes.map(({ destination }) => destination));
+  const publishedPaths = new Set<string>();
   const aliases = new Map<string, string>();
   const ambiguous = new Set<string>();
 
-  for (const post of posts) {
-    const destination = getPath(post.id, post.filePath);
+  for (const { post, destination } of routes) {
+    if (isPublished(post.data, options)) publishedPaths.add(destination);
     const candidates = [post.id, post.id.split("/").at(-1)!];
     if (!/^\d{4}\//.test(post.id)) {
       candidates.push(

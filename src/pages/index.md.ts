@@ -2,10 +2,10 @@ import { SITE } from "@/config";
 import { markdownResponse } from "@/utils/markdownResponse";
 import type { APIRoute } from "astro";
 
-export const GET: APIRoute = async () => {
-  const markdownContent = `# Peter Steinberger (@steipete)
+export const GET: APIRoute = () =>
+  markdownResponse(`# ${SITE.title} (@steipete)
 
-AI-powered tools from Swift roots to web frontiers. Every commit lands on GitHub for you to fork & remix.
+${SITE.desc}
 
 ## Navigation
 
@@ -22,7 +22,4 @@ AI-powered tools from Swift roots to web frontiers. Every commit lands on GitHub
 
 ---
 
-*This is the markdown-only version of steipete.me. Visit [steipete.me](https://steipete.me) for the full experience.*`;
-
-  return markdownResponse(markdownContent);
-};
+*This is the markdown-only version of steipete.me. Visit [steipete.me](https://steipete.me) for the full experience.*`);

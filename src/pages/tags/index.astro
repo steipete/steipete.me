@@ -6,11 +6,10 @@ import Tag from "@/components/Tag.astro";
 import { SITE } from "@/config";
 import Layout from "@/layouts/Layout.astro";
 import Main from "@/layouts/Main.astro";
-import getUniqueTags from "@/utils/getUniqueTags";
+import { postsByTag } from "@/utils/groupPosts";
+import postFilter from "@/utils/postFilter";
 
-const posts = await getCollection("blog");
-
-const tags = getUniqueTags(posts);
+const tags = postsByTag(await getCollection("blog", postFilter));
 ---
 
 <Layout title={`Tags | ${SITE.title}`}>

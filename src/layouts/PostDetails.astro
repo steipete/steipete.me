@@ -15,9 +15,9 @@ import { SITE } from "@/config";
 import Layout from "@/layouts/Layout.astro";
 import { getPath } from "@/utils/getPath";
 import { getReadingMetrics } from "@/utils/readingTime";
-import { slugifyStr } from "@/utils/slugify";
+import kebabCase from "lodash.kebabcase";
 
-export interface Props {
+interface Props {
   post: CollectionEntry<"blog">;
   posts: CollectionEntry<"blog">[];
 }
@@ -34,35 +34,17 @@ const {
   modDatetime,
   timezone,
   tags,
-  hideEditPost,
   heroImage,
 } = post.data;
 
 const { Content } = await render(post);
 const { label: readingTime, minutes: readingTimeMinutes, words: wordCount } = getReadingMetrics(post.body ?? "");
 
-let ogImageUrl: string | undefined;
-
-// Determine OG image source
-if (typeof initOgImage === "string") {
-  ogImageUrl = initOgImage; // Remote OG image (absolute URL)
-} else if (initOgImage?.src) {
-  ogImageUrl = initOgImage.src; // Local asset
-}
-
-// Use dynamic OG image if enabled and no remote|local ogImage
-if (!ogImageUrl && SITE.dynamicOgImage) {
-  ogImageUrl = `${getPath(post.id, post.filePath)}/index.png`;
-}
-
-// Resolve OG image URL (or fallback to SITE.ogImage / default `og.png`)
-const ogImage = ogImageUrl ? new URL(ogImageUrl, Astro.url.origin).href : undefined;
-
-// Generate the canonical URL - always use the full path with year
-const postPath = getPath(post.id, post.filePath, true);
-const computedCanonicalURL =
-  canonicalURL ||
-  (Astro.site ? new URL(postPath, Astro.site).href : new URL(postPath, Astro.url.origin).href);
+const postPath = getPath(post.id, post.filePath);
+const image = typeof initOgImage === "string" ? initOgImage : initOgImage?.src;
+const imagePath = image || (SITE.dynamicOgImage && `${postPath}/index.png`);
+const ogImage = imagePath ? new URL(imagePath, Astro.url.origin).href : undefined;
+const computedCanonicalURL = canonicalURL || new URL(postPath, Astro.site ?? Astro.url.origin).href;
 
 const layoutProps = {
   title: `${title} | ${SITE.title}`,
@@ -75,18 +57,9 @@ const layoutProps = {
   scrollSmooth: true,
 };
 
-/* ========== Prev/Next Posts ========== */
-
-const allPosts = posts.map(({ data: { title }, id }) => ({
-  slug: id,
-  title,
-}));
-
-const currentPostIndex = allPosts.findIndex((a) => a.slug === post.id);
-
-const prevPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
-const nextPost = currentPostIndex !== allPosts.length ? allPosts[currentPostIndex + 1] : null;
-
+const current = posts.findIndex(({ id }) => id === post.id);
+const prevPost = posts[current - 1];
+const nextPost = posts[current + 1];
 ---
 
 <Layout {...layoutProps}>
@@ -119,7 +92,7 @@ const nextPost = currentPostIndex !== allPosts.length ? allPosts[currentPostInde
     data-pagefind-body={post.data.unlisted ? undefined : ""}
   >
     <h1
-      transition:name={slugifyStr(title)}
+      transition:name={kebabCase(title)}
       class="inline-block text-2xl font-bold text-accent sm:text-3xl"
     >
       {title}
@@ -127,16 +100,10 @@ const nextPost = currentPostIndex !== allPosts.length ? allPosts[currentPostInde
     <div class="flex items-center justify-between gap-4 mt-2 mb-6">
       <div class="flex items-center gap-3">
         <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
-        {
-          readingTime && (
-            <>
-              <span class="text-foreground/30">•</span>
-              <span class="text-sm text-foreground/60">{readingTime}</span>
-            </>
-          )
-        }
+        <span class="text-foreground/30">•</span>
+        <span class="text-sm text-foreground/60">{readingTime}</span>
       </div>
-      <EditPost class="max-sm:hidden" {hideEditPost} {post} />
+      <EditPost class="max-sm:hidden" {post} />
     </div>
     <article id="article" class="mx-auto prose mt-6 max-w-3xl">
       {
@@ -156,10 +123,10 @@ const nextPost = currentPostIndex !== allPosts.length ? allPosts[currentPostInde
 
     <hr class="my-8 border-dashed" />
 
-    <EditPost class="sm:hidden" {hideEditPost} {post} />
+    <EditPost class="sm:hidden" {post} />
 
     <ul class="mt-4 mb-8 sm:my-8">
-      {tags.map((tag) => <Tag tag={slugifyStr(tag)} tagName={tag} />)}
+      {tags.map((tag) => <Tag tag={kebabCase(tag)} tagName={tag} />)}
     </ul>
 
     <div
@@ -178,7 +145,6 @@ const nextPost = currentPostIndex !== allPosts.length ? allPosts[currentPostInde
 
     <hr class="my-6 border-dashed" />
 
-    <!-- Previous/Next Post Buttons -->
     <div 
       data-pagefind-ignore 
       class="flex flex-col sm:flex-row justify-between gap-6"
@@ -186,14 +152,14 @@ const nextPost = currentPostIndex !== allPosts.length ? allPosts[currentPostInde
       {
         prevPost && (
           <a
-            href={`/posts/${prevPost.slug}`}
+            href={`/posts/${prevPost.id}`}
             class="flex gap-2 hover:opacity-75 items-start"
             id="prev-post-link"
           >
             <IconChevronLeft class="inline-block flex-shrink-0 mt-0.5" />
             <div class="min-w-0">
               <span class="block text-sm text-foreground/70">Previous Post</span>
-              <div class="text-accent/85">{prevPost.title}</div>
+              <div class="text-accent/85">{prevPost.data.title}</div>
             </div>
           </a>
         )
@@ -201,13 +167,13 @@ const nextPost = currentPostIndex !== allPosts.length ? allPosts[currentPostInde
       {
         nextPost && (
           <a
-            href={`/posts/${nextPost.slug}`}
+            href={`/posts/${nextPost.id}`}
             class="flex gap-2 hover:opacity-75 items-start justify-end text-right ml-auto"
             id="next-post-link"
           >
             <div class="min-w-0">
               <span class="block text-sm text-foreground/70">Next Post</span>
-              <div class="text-accent/85">{nextPost.title}</div>
+              <div class="text-accent/85">{nextPost.data.title}</div>
             </div>
             <IconChevronRight class="inline-block flex-shrink-0 mt-0.5" />
           </a>

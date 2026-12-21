@@ -3,38 +3,32 @@ import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { getPath } from "@/utils/getPath";
 import { getReadingMetrics } from "@/utils/readingTime";
-import { slugifyStr } from "@/utils/slugify";
+import kebabCase from "lodash.kebabcase";
 import Datetime from "./Datetime.astro";
 
-export interface Props extends CollectionEntry<"blog"> {
+interface Props extends CollectionEntry<"blog"> {
   variant?: "h2" | "h3";
   showImage?: boolean;
 }
 
-const { variant = "h2", data, id, filePath, body, showImage = true } = Astro.props;
+const { variant: Heading = "h2", data, id, filePath, body, showImage = true } = Astro.props;
 
 const { title, description, pubDatetime, modDatetime, timezone, heroImage } = data;
 const { label: readingTime } = getReadingMetrics(body ?? "");
 
-const headerProps = {
-  style: { viewTransitionName: slugifyStr(title) },
-  class: "text-lg font-medium decoration-dashed hover:underline",
-};
+const href = getPath(id, filePath);
 ---
 
 <li class="my-8">
   <div>
     <a
-      href={getPath(id, filePath)}
+      {href}
       class="inline-block text-lg font-medium text-accent decoration-dashed underline-offset-4 focus-visible:no-underline focus-visible:underline-offset-0"
     >
-      {
-        variant === "h2" ? (
-          <h2 {...headerProps}>{title}</h2>
-        ) : (
-          <h3 {...headerProps}>{title}</h3>
-        )
-      }
+      <Heading
+        style={{ viewTransitionName: kebabCase(title) }}
+        class="text-lg font-medium decoration-dashed hover:underline"
+      >{title}</Heading>
     </a>
     <div class="flex items-center gap-3 mb-3">
       <Datetime {pubDatetime} {modDatetime} {timezone} />
@@ -42,10 +36,7 @@ const headerProps = {
     </div>
     <div class="flex gap-4 items-start">
       {showImage && heroImage && (
-        <a 
-          href={getPath(id, filePath)}
-          class="flex-shrink-0 hidden sm:block group"
-        >
+        <a {href} class="flex-shrink-0 hidden sm:block group">
           <Image
             src={heroImage}
             alt={title}

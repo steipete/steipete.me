@@ -10,16 +10,7 @@ import Hr from "./Hr.astro";
 import LinkButton from "./LinkButton.astro";
 
 const { pathname } = Astro.url;
-
-// Remove trailing slash from current pathname if exists
-const currentPath = pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
-
-const isActive = (path: string) => {
-  const currentPathArray = currentPath.split("/").filter((p) => p.trim());
-  const pathArray = path.split("/").filter((p) => p.trim());
-
-  return currentPath === path || currentPathArray[0] === pathArray[0];
-};
+const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 ---
 
 <header>

@@ -8,20 +8,8 @@ interface Props {
 }
 const { posts } = Astro.props;
 
-const months = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
+const publishedAt = (post: CollectionEntry<"blog">) => Math.floor(post.data.pubDatetime.getTime() / 1000);
 ---
 
 {
@@ -36,20 +24,12 @@ const months = [
           .map(([month, monthGroup]) => (
             <div class="mt-8">
               <h3 class="text-xl font-bold mb-4">
-                {months[month - 1]}
+                {monthName.format(Date.UTC(year, month - 1))}
                 <sup class="text-sm ml-1">{monthGroup.length}</sup>
               </h3>
               <ul>
                 {monthGroup
-                  .sort(
-                    (a, b) =>
-                      Math.floor(
-                        b.data.pubDatetime.getTime() / 1000,
-                      ) -
-                      Math.floor(
-                        a.data.pubDatetime.getTime() / 1000,
-                      ),
-                  )
+                  .sort((a, b) => publishedAt(b) - publishedAt(a))
                   .map((data) => (
                     <Card {...data} />
                   ))}

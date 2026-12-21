@@ -2,9 +2,8 @@ import { getPath } from "@/utils/getPath";
 import { getPostAliases } from "@/utils/postAliases";
 import { publishedPostFilter } from "@/utils/postFilter";
 import { markdownResponse } from "@/utils/markdownResponse";
-import type { CollectionEntry } from "astro:content";
 import { getCollection } from "astro:content";
-import type { APIRoute } from "astro";
+import type { APIRoute, InferGetStaticPropsType } from "astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -21,10 +20,5 @@ export async function getStaticPaths() {
   ];
 }
 
-export const GET: APIRoute = async ({ props }) => {
-  const { post } = props as { post: CollectionEntry<"blog"> };
-
-  const rawContent = post.body;
-
-  return markdownResponse(rawContent);
-};
+export const GET: APIRoute<InferGetStaticPropsType<typeof getStaticPaths>> = ({ props }) =>
+  markdownResponse(props.post.body);

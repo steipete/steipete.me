@@ -76,8 +76,8 @@ test("Dependabot lockfile updates work and range updates retain the release cool
   await writeFile(join(directory, "package.json"), manifest);
   await writeFile(join(directory, "pnpm-workspace.yaml"), await readFile("pnpm-workspace.yaml"));
 
-  for (const selector of ["1.0.0", "^1.0.0"]) {
-    await run(
+  const update = (selector) =>
+    run(
       "pnpm",
       [
         "update",
@@ -91,6 +91,9 @@ test("Dependabot lockfile updates work and range updates retain the release cool
       ],
       { cwd: directory, timeout: 30_000, env: { ...process.env, CI: "true" } },
     );
+
+  for (const selector of ["1.0.0", "^1.0.0"]) {
+    await update(selector);
     const lockfile = await readFile(join(directory, "pnpm-lock.yaml"), "utf8");
     assert.match(lockfile, /release-age-fixture@1\.0\.0/);
     assert.doesNotMatch(lockfile, /release-age-fixture@1\.0\.1/);
@@ -98,24 +101,8 @@ test("Dependabot lockfile updates work and range updates retain the release cool
   }
 
   // A bot pinning a fresh release must still fail strict release-age verification.
-  await assert.rejects(
-    run(
-      "pnpm",
-      [
-        "update",
-        `${name}@1.0.1`,
-        "--lockfile-only",
-        "--no-save",
-        "-r",
-        `--registry=${registry}`,
-        `--state-dir=${join(directory, "state")}`,
-        `--store-dir=${join(directory, "store")}`,
-      ],
-      { cwd: directory, timeout: 30_000, env: { ...process.env, CI: "true" } },
-    ),
-    (error) => {
-      assert.match(`${error.stdout}\n${error.stderr}`, /ERR_PNPM_.*(?:RELEASE_AGE|TOO_NEW)/);
-      return true;
-    },
-  );
+  await assert.rejects(update("1.0.1"), (error) => {
+    assert.match(`${error.stdout}\n${error.stderr}`, /ERR_PNPM_.*(?:RELEASE_AGE|TOO_NEW)/);
+    return true;
+  });
 });

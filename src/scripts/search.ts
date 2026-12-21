@@ -1,4 +1,5 @@
 import type { PagefindUI } from "@pagefind/default-ui";
+import { updateBackLink } from "./navigation.ts";
 
 type LoadSearch = () => Promise<typeof PagefindUI>;
 
@@ -29,11 +30,7 @@ export async function initializeSearch(
       if (term.trim()) url.searchParams.set("q", term);
       else url.searchParams.delete("q");
       view.history.replaceState(view.history.state, "", url.pathname + url.search + url.hash);
-      try {
-        view.sessionStorage.setItem("backUrl", url.pathname + url.search);
-      } catch {
-        // Search remains usable when browser storage is unavailable.
-      }
+      updateBackLink(document, url.pathname + url.search);
     };
     updateUrl(initialQuery);
     const input = root.querySelector<HTMLInputElement>(".pagefind-ui__search-input");

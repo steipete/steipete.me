@@ -1,30 +1,6 @@
 export const BLOG_PATH = "src/content/blog";
 
-interface Site {
-  website: string;
-  author: string;
-  email: string;
-  profile: string;
-  desc: string;
-  title: string;
-  ogImage: string;
-  lightAndDarkMode: boolean;
-  postPerIndex: number;
-  postPerPage: number;
-  scheduledPostMargin: number;
-  showArchives: boolean;
-  showBackButton: boolean;
-  editPost: {
-    enabled: boolean;
-    text: string;
-    url: string;
-  };
-  dynamicOgImage: boolean;
-  lang: string;
-  timezone: string;
-}
-
-export const SITE: Site = {
+export const SITE = {
   website: "https://steipete.me/",
   author: "Peter Steinberger",
   email: "peter@steipete.me",

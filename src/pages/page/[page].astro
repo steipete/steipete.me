@@ -1,19 +1,15 @@
-	---
-	import postFilter from "@/utils/postFilter";
+---
+import postFilter from "@/utils/postFilter";
 import { getCollection } from "astro:content";
-	import type { GetStaticPathsOptions } from "astro";
-	import FormattedDate from "../../components/FormattedDate.astro";
-	import { SITE } from "../../config";
-	import Layout from "../../layouts/Layout.astro";
+import type { GetStaticPathsOptions } from "astro";
+import FormattedDate from "@/components/FormattedDate.astro";
+import { SITE } from "@/config";
+import Layout from "@/layouts/Layout.astro";
 
-	export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-	  const allPosts = await getCollection("blog", postFilter);
-
-  const sortedPosts = allPosts.sort((a, b) =>
-    b.data.pubDatetime.valueOf() - a.data.pubDatetime.valueOf(),
-  );
-
-  return paginate(sortedPosts, { pageSize: 10 });
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const posts = await getCollection("blog", postFilter);
+  posts.sort((a, b) => b.data.pubDatetime.getTime() - a.data.pubDatetime.getTime());
+  return paginate(posts, { pageSize: 10 });
 }
 
 const { page } = Astro.props;
@@ -34,9 +30,9 @@ const { data: posts, currentPage, lastPage } = page;
               </a>
             </h2>
 
-	            <div class="flex items-center text-sm text-muted-foreground mb-4">
-	              <FormattedDate date={post.data.pubDatetime} timezone={post.data.timezone} />
-	            </div>
+            <div class="flex items-center text-sm text-muted-foreground mb-4">
+              <FormattedDate date={post.data.pubDatetime} timezone={post.data.timezone} />
+            </div>
 
             {post.data.description && (
               <p class="text-muted-foreground mb-4">{post.data.description}</p>

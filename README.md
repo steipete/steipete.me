@@ -1,60 +1,50 @@
-# Peter Steinberger's Personal Website
+# steipete.me
 
-Source for [steipete.me](https://steipete.me), built with [Astro](https://astro.build), styled with Tailwind CSS, and deployed on Vercel. Blog posts also have plain Markdown endpoints for [steipete.md](https://steipete.md).
+[Peter Steinberger’s site](https://steipete.me) uses Astro and Tailwind CSS. [steipete.md](https://steipete.md) serves the same posts as Markdown.
 
 ## Development
 
-Use Node 24 or newer and the pnpm version pinned in `package.json` (`corepack enable`).
+Use Node 24 or newer. Run `corepack enable` to use the pnpm version pinned in `package.json`. Node 25 and later omit Corepack. On current Node 26, install it first with `npm install --global corepack@0.37.0`.
 
-CI checks both Node 24 LTS and Node 26. Node 25 and newer do not bundle Corepack; install it first with `npm install --global corepack@0.37.0` when needed.
-
-| Command | Action |
+| Command | What it does |
 | --- | --- |
-| `pnpm install --frozen-lockfile` | Install the checked-in dependencies |
-| `pnpm run dev` | Start the local development server at `localhost:4321` |
+| `pnpm install --frozen-lockfile` | Install the locked dependencies |
+| `pnpm run dev` | Serve the site at `localhost:4321` |
 | `pnpm run check` | Check formatting and lint |
 | `pnpm exec astro check` | Check Astro and TypeScript sources |
-| `pnpm run build` | Build the static site and Pagefind search index into `dist/` |
-| `pnpm run test` | Run unit regressions |
-| `pnpm run build:check` | Type-check, test, build, and verify public artifacts |
-| `pnpm run preview` | Serve the production build for browser verification |
+| `pnpm run test` | Run unit tests |
+| `pnpm run build` | Build the static site and Pagefind search index in `dist/` |
+| `pnpm run preview` | Serve the last production build |
+| `pnpm run build:check` | Run Astro checks, unit tests, the build and artifact tests |
 
-Search requires a production build. Social preview images are generated during the build using the licensed IBM Plex Mono fonts from `@ibm/plex-mono`; the build does not download fonts.
+Run `pnpm run check` and `pnpm run build:check` before submitting changes. Test search in the production preview. Social images use the bundled IBM Plex Mono fonts from `@ibm/plex-mono`.
 
-Dependency updates must be at least 48 hours old (`minimumReleaseAge` in `pnpm-workspace.yaml`). Commitizen 5.0.1 and its conventional-changelog adapter 4.0.0 are pinned because newer releases exclude the declared Node 24.0 minimum. TypeScript stays on 6.x because `@astrojs/check` requires TypeScript 5 or 6. Astro’s `unstorage` dependency accepts `@vercel/functions` 2 or 3 as a peer.
+## Publishing and routing
 
-Dependabot checks npm packages and GitHub Actions weekly with a two-day cooldown for version updates and groups compatible npm patch/minor updates. Dependabot also holds jsdom at 29 because later versions require Node 24.15 or newer. Security updates remain enabled and must pass the frozen install and full CI checks. CI uses current Node 24 and 26 releases because Corepack 0.37 requires Node 24.15 or newer on the 24.x line. The pinned pnpm version supports Dependabot’s `--lockfile-only --no-save` updates with strict release-age verification enabled.
+Posts live in `src/content/blog/`. See [AGENTS.md](AGENTS.md) for contribution conventions, [the schema](src/content.config.ts) for frontmatter and [video embeds](docs/YOUTUBE.MD) for shortcodes. Site settings live in `src/config.ts`, social and sharing links in `src/constants.ts`.
 
-## Project structure
+Drafts stay private. Scheduled posts appear within the configured 15-minute margin. Development also previews future posts. Unlisted posts are accessible directly and excluded from listings and search. Legacy article URLs redirect to canonical pages. The all-years list keeps pagination under `/page/N`.
 
-- `src/pages/`: HTML routes, RSS, robots.txt, and Markdown endpoints.
-- `src/layouts/` and `src/components/`: Astro page templates and reusable UI.
-- `src/content/blog/`: Markdown posts; `src/content.config.ts` defines frontmatter.
-- `src/config.ts`: site settings; `src/constants.ts`: social and sharing links.
-- `src/styles/global.css` and `typography.css`: Tailwind and article styles.
-- `src/utils/`: post selection, URLs, reading time, and social preview generation.
-- `public/`: stable asset URLs, fonts, and the early theme script.
-- `astro.config.mjs`: Markdown processing, sitemap, PWA, and Vite configuration.
-- `vercel.json`: build settings, redirects, and HTTP headers; `src/proxy.ts` negotiates Markdown before Vercel serves static files.
+Dates use the post’s timezone or the site default. Archives and the homepage year cutoff use publication dates even when cards show an update. Sitemap recency uses the current UTC year.
 
-See [AGENTS.md](AGENTS.md) for contribution conventions and [docs/YOUTUBE.MD](docs/YOUTUBE.MD) for video embeds.
+Vercel builds GitHub pushes automatically with a frozen install and `pnpm run build`. The static preset in [vercel.json](vercel.json) lets [the routing proxy](src/proxy.ts) run before static file lookup. The Astro preset reserves middleware for the framework.
 
-## Deployment
+The proxy serves Markdown on steipete.md and for explicit `Accept: text/markdown` requests, respecting media quality values for GET and HEAD. Markdown redirects keep the full path, including `index.md`. Verify host and header negotiation on a Vercel preview. Local preview serves static files only.
 
-Vercel builds GitHub pushes automatically with Corepack, a frozen pnpm install, and `pnpm run build`. It uses the static preset (`framework: null`) so the routing proxy runs before the existing Astro-generated files in `dist/`. The Astro preset reserves middleware ownership for the framework and rejects a custom proxy. There is no separate deployment script in this repository.
+## Browser behavior
+
+[Page scripts](src/scripts/page.ts) initialize and dispose handlers across Astro transitions. The [early theme script](public/toggle-theme.js) runs before paint to prevent a flash. J or Right opens the next article, K or Left opens the previous one, and Escape closes the mobile menu. Editing fields and code-block scrolling retain normal keyboard behavior. If the optional back button cannot read session storage, it links to the home page.
+
+## Dependency policy
+
+CI checks current Node 24 and 26 releases. Corepack 0.37 requires at least 24.15 on the 24.x line. The site retains a Node 24.0 minimum.
+
+pnpm enforces a strict 48-hour release age, including Dependabot lockfile updates. Dependabot checks npm and GitHub Actions weekly and groups compatible npm patch and minor updates. Security updates remain enabled.
+
+- Commitizen 5.0.1, its adapter 4.0.0 and jsdom 29 preserve Node 24.0 support.
+- `@astrojs/check` requires TypeScript 5 or 6.
+- Astro’s `unstorage` dependency accepts Vercel Functions 2 or 3 as a peer.
 
 ## License
 
-Blog posts and documentation are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); code and code snippets are [MIT](LICENSE).
-
-The site began with [Sat Naing's AstroPaper theme](https://github.com/satnaing/astro-paper).
-
-Drafts never publish. Scheduled posts publish within the configured 15-minute margin; development can preview future posts. Unlisted posts are accessible directly and omitted from listings and search. Each post keeps its established canonical URL; legacy aliases redirect to it.
-
-Vercel routing middleware serves Markdown for explicit `Accept: text/markdown` requests and on steipete.md. It honors media-type quality values and handles GET/HEAD only. Markdown-file redirects to steipete.md preserve the full document path, including `index.md`. `pnpm run preview` serves static files; verify host/header negotiation on a Vercel preview.
-
-Article shortcuts: J/Right moves to the next post, K/Left to the previous post; editing fields and code-block arrow scrolling retain their normal keys. Escape closes the mobile navigation. Browser behavior is initialized and disposed through `src/scripts/page.ts`; the early theme script remains separate to prevent a color flash.
-
-The all-years `/page/N` list keeps its previous and numbered links within that list, including `/page/1`. Markdown and legacy listing dates use the post's configured timezone.
-
-Archive grouping and the homepage year cutoff use the post’s configured timezone (or the site default), matching publication-date formatting independently of the build machine timezone. Grouping remains based on publication dates even when a card displays an updated date. Sitemap recency advances with the current UTC year.
+Blog posts and documentation are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code and snippets are [MIT](LICENSE). The site began with [Sat Naing’s AstroPaper theme](https://github.com/satnaing/astro-paper).

@@ -11,7 +11,6 @@ import { remarkLazyLoadImages } from "./src/utils/remarkLazyLoadImages.mjs";
 import { SITE } from "./src/config";
 import { AstroPWAIntegration } from "@vite-pwa/astro";
 
-// https://astro.build/config
 export default defineConfig({
   site: SITE.website,
   trailingSlash: "never",
@@ -25,7 +24,6 @@ export default defineConfig({
       ],
     }),
     shikiConfig: {
-      // For more themes, visit https://shiki.style/themes
       themes: { light: "min-light", dark: "night-owl" },
       wrap: true,
     },
@@ -38,7 +36,8 @@ export default defineConfig({
     }),
     AstroPWAIntegration({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "peter-avatar.jpg"],
+      // The precache glob already includes the manifest's JPG and ICO files.
+      includeManifestIcons: false,
       manifest: {
         name: "Peter Steinberger",
         short_name: "steipete",
@@ -70,7 +69,7 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
+      generateSW: {
         navigateFallback: "/404",
         globPatterns: ["**/*.{css,js,html,svg,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot,ico}"],
         runtimeCaching: [

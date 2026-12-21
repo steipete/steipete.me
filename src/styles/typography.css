@@ -25,7 +25,6 @@
     @apply hidden;
   }
 
-  /* ===== Code Blocks & Syntax Highlighting ===== */
   pre:has(code) {
     @apply border border-border;
   }
@@ -36,7 +35,6 @@
   }
 
   .prose table code {
-    /* add line breaks whenever necessary for codes under table */
     @apply break-all sm:break-normal;
   }
 
@@ -44,12 +42,10 @@
     white-space: pre;
   }
 
-  /* Light mode syntax highlighting contrast improvements */
   html[data-theme="light"] pre:has(code),
   html[data-theme="light"] pre:has(code) span,
   :root pre:has(code),
   :root pre:has(code) span {
-    /* Darken comment colors by ~30% total for better contrast */
     --shiki-color-comment: #495057;
     --shiki-token-comment: #495057;
   }
@@ -60,7 +56,6 @@
     color: #495057 !important;
   }
 
-  /* Apply Dark Theme (if multi-theme specified) */
   html[data-theme="dark"] pre:has(code),
   html[data-theme="dark"] pre:has(code) span {
     color: var(--shiki-dark) !important;

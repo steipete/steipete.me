@@ -2,10 +2,9 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import PostDetails from "@/layouts/PostDetails.astro";
 import { getPath } from "@/utils/getPath";
-import { publishedPostFilter } from "@/utils/postFilter";
-import getSortedPosts from "@/utils/getSortedPosts";
+import { getSortedPosts, publishedPostFilter } from "@/utils/postFilter";
 
-export interface Props {
+interface Props {
   post: CollectionEntry<"blog">;
 }
 
@@ -19,8 +18,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 
-const posts = await getCollection("blog");
-const sortedPosts = getSortedPosts(posts);
+const posts = await getSortedPosts();
 ---
 
-<PostDetails post={post} posts={sortedPosts} />
+<PostDetails {post} {posts} />

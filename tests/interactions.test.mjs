@@ -76,6 +76,32 @@ test("page visits dispose old handlers and keep one set of article controls", (t
   assert.equal(document.activeElement, menu);
 });
 
+test("article back links follow the last listing and keep their fallback with blocked storage", (t) => {
+  const dom = createDOM('<main id="main-content" data-backurl="/tags/astro"></main>');
+  const { window } = dom;
+  t.after(() => window.close());
+  const { document } = window;
+  t.after(installPageLifecycle(document));
+  const load = (html) => {
+    document.body.innerHTML = html;
+    document.dispatchEvent(new window.Event("astro:page-load"));
+  };
+  const article = '<a id="back-button" href="/">Go back</a>';
+  load(article);
+  assert.equal(document.querySelector("a").pathname, "/tags/astro");
+  const errors = [];
+  window.addEventListener("error", (event) => errors.push(event.error));
+  Object.defineProperty(window, "sessionStorage", {
+    get() {
+      throw new window.DOMException("Storage denied", "SecurityError");
+    },
+  });
+  load('<main id="main-content" data-backurl="/"></main>');
+  load(article);
+  assert.equal(document.querySelector("a").pathname, "/");
+  assert.deepEqual(errors, []);
+});
+
 test("copying uses code text, recovers from failures, and ignores late completion after disposal", async (t) => {
   const dom = createDOM();
   t.after(() => dom.window.close());

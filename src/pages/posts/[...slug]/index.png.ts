@@ -1,8 +1,9 @@
 import { publishedPostFilter } from "@/utils/postFilter";
-import { type CollectionEntry, getCollection } from "astro:content";
-import type { APIRoute } from "astro";
+import { getCollection } from "astro:content";
+import type { APIRoute, InferGetStaticPropsType } from "astro";
+import { Resvg } from "@resvg/resvg-js";
 import { SITE } from "@/config";
-import { generateOgImageForPost } from "@/utils/generateOgImages";
+import postOgImage from "@/utils/og-templates/post";
 import { getPath } from "@/utils/getPath";
 
 export async function getStaticPaths() {
@@ -17,19 +18,13 @@ export async function getStaticPaths() {
 
   return posts.map((post) => ({
     params: { slug: getPath(post.id, post.filePath, false) },
-    props: post,
+    props: { post },
   }));
 }
 
-export const GET: APIRoute = async ({ props }) => {
-  if (!SITE.dynamicOgImage) {
-    return new Response(null, {
-      status: 404,
-      statusText: "Not found",
-    });
-  }
-
-  const png = await generateOgImageForPost(props as CollectionEntry<"blog">);
+export const GET: APIRoute<InferGetStaticPropsType<typeof getStaticPaths>> = async ({ props }) => {
+  const svg = await postOgImage(props.post);
+  const png = new Resvg(svg).render().asPng();
   return new Response(new Uint8Array(png), {
     headers: { "Content-Type": "image/png" },
   });

@@ -3,7 +3,6 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-/* Font definitions */
 @font-face {
   font-family: "Atkinson";
   src: url("/fonts/atkinson-regular.woff") format("woff");
@@ -52,24 +51,12 @@ html[data-theme="dark"] {
     scrollbar-width: auto;
     scrollbar-color: var(--color-muted) transparent;
   }
-  
-  /* View Transitions API for smooth theme switching (Safari 18+, Chrome 111+) */
-  :root {
-    view-transition-name: root;
-  }
-  
-  /* Apply to html element as well for better compatibility */
+
   html {
     view-transition-name: root;
+    @apply overflow-y-scroll scroll-smooth;
   }
-  
-  /* Ensure smooth transition between light and dark themes */
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.25s;
-  }
-  
-  /* Customize the transition style */
+
   ::view-transition-old(root) {
     animation: fade-out 0.25s ease-out;
   }
@@ -88,9 +75,6 @@ html[data-theme="dark"] {
     to { opacity: 1; }
   }
   
-  html {
-    @apply overflow-y-scroll scroll-smooth;
-  }
   body {
     @apply flex min-h-svh flex-col bg-background font-mono text-foreground selection:bg-accent/75 selection:text-background;
   }

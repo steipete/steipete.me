@@ -37,3 +37,16 @@ test("the Markdown home contact comes from current site configuration", async ()
   assert.ok(home.includes(SITE.email));
   assert.equal(home.includes("steipete@gmail.com"), false);
 });
+
+test("the Markdown about page preserves the complete MDX source", async () => {
+  assert.equal(
+    await readFile("dist/about.md", "utf8"),
+    await readFile("src/pages/about.mdx", "utf8"),
+  );
+});
+
+test("the offline cache includes the manifest icons", async () => {
+  const manifest = JSON.parse(await readFile("dist/manifest.webmanifest", "utf8"));
+  const worker = await readFile("dist/sw.js", "utf8");
+  for (const { src } of manifest.icons) assert.ok(worker.includes(src), src);
+});
