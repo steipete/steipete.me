@@ -11,12 +11,15 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
     ignore:
+      # Astro uses unstorage 1.x, which supports Vercel Functions 2 and 3.
+      - dependency-name: "@vercel/functions"
+        versions: [">=4.0.0"]
       # Astro check requires the TypeScript compiler API.
       - dependency-name: typescript
         versions: [">=7.0.0"]
       # Newer commit tooling excludes the declared Node 24.0 minimum.
       - dependency-name: commitizen
-        versions: [">=5.1.0"]
+        versions: [">=5.0.2"]
       - dependency-name: cz-conventional-changelog
         versions: [">=4.0.1"]
       # jsdom 30 excludes the declared Node 24.0 minimum.

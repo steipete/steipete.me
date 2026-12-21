@@ -6,7 +6,7 @@ Source for [steipete.me](https://steipete.me), built with [Astro](https://astro.
 
 Use Node 24 or newer and the pnpm version pinned in `package.json` (`corepack enable`).
 
-CI checks both Node 24 LTS and Node 26. Node 25 and newer do not bundle Corepack; install it first with `npm install --global corepack@0.36.0` when needed.
+CI checks both Node 24 LTS and Node 26. Node 25 and newer do not bundle Corepack; install it first with `npm install --global corepack@0.37.0` when needed.
 
 | Command | Action |
 | --- | --- |
@@ -21,9 +21,9 @@ CI checks both Node 24 LTS and Node 26. Node 25 and newer do not bundle Corepack
 
 Search requires a production build. Social preview images are generated during the build using the licensed IBM Plex Mono fonts from `@ibm/plex-mono`; the build does not download fonts.
 
-Dependency updates must be at least 48 hours old (`minimumReleaseAge` in `pnpm-workspace.yaml`). Commitizen 5.0.1 and its conventional-changelog adapter 4.0.0 are pinned because newer releases exclude the declared Node 24.0 minimum. TypeScript stays on 6.x because `astro check` needs the compiler API that TypeScript 7 does not yet provide.
+Dependency updates must be at least 48 hours old (`minimumReleaseAge` in `pnpm-workspace.yaml`). Commitizen 5.0.1 and its conventional-changelog adapter 4.0.0 are pinned because newer releases exclude the declared Node 24.0 minimum. TypeScript stays on 6.x because `@astrojs/check` requires TypeScript 5 or 6. Astro’s `unstorage` dependency accepts `@vercel/functions` 2 or 3 as a peer.
 
-Dependabot checks npm packages and GitHub Actions weekly with a two-day cooldown for version updates and groups compatible npm patch/minor updates. Its compatibility holds match the manual update policy: TypeScript 7 lacks the compiler API, and jsdom 30 requires Node 24.15 or newer. Security updates remain enabled and must pass the frozen install and full CI checks. The pinned pnpm version supports Dependabot’s `--lockfile-only --no-save` updates with strict release-age verification enabled.
+Dependabot checks npm packages and GitHub Actions weekly with a two-day cooldown for version updates and groups compatible npm patch/minor updates. Dependabot also holds jsdom at 29 because later versions require Node 24.15 or newer. Security updates remain enabled and must pass the frozen install and full CI checks. CI uses current Node 24 and 26 releases because Corepack 0.37 requires Node 24.15 or newer on the 24.x line. The pinned pnpm version supports Dependabot’s `--lockfile-only --no-save` updates with strict release-age verification enabled.
 
 ## Project structure
 
