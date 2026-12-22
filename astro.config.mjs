@@ -36,7 +36,7 @@ export default defineConfig({
     }),
     AstroPWAIntegration({
       registerType: "autoUpdate",
-      // The precache glob already includes the manifest's JPG and ICO files.
+      // Both manifest sizes use the same avatar. Cache the file once.
       includeManifestIcons: false,
       manifest: {
         name: "Peter Steinberger",
@@ -70,9 +70,44 @@ export default defineConfig({
         ],
       },
       generateSW: {
-        navigateFallback: "/404",
-        globPatterns: ["**/*.{css,js,html,svg,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot,ico}"],
+        navigateFallback: null,
+        globPatterns: [
+          "fonts/*.woff",
+          "toggle-theme.js",
+          "registerSW.js",
+          "favicon.ico",
+          "peter-avatar.jpg",
+        ],
         runtimeCaching: [
+          {
+            // Keep hashed assets used by saved HTML across precache updates.
+            urlPattern: ({ sameOrigin, url }) =>
+              sameOrigin && /^\/_astro\/.*\.(?:css|js)$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "page-assets",
+              expiration: { maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            // Keep content negotiation on the server and cache visited HTML for offline reading.
+            urlPattern: ({ sameOrigin, request, url }) =>
+              sameOrigin &&
+              !/^(?:www\.)?steipete\.md$/.test(url.hostname) &&
+              /^\/(?:$|about$|posts(?:\/|$)|tags(?:\/|$)|page\/)/.test(url.pathname) &&
+              !/\.(?:md|png)$/i.test(url.pathname) &&
+              !request.headers.get("accept")?.toLowerCase().includes("text/markdown"),
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "visited-pages",
+              // Use the same headerless key as URL-based eviction. Astro transitions and
+              // reloads send different Accept headers for the same HTML document.
+              plugins: [{ cacheKeyWillBeUsed: async ({ request }) => request.url }],
+              expiration: { maxEntries: 50, maxAgeSeconds: 7 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: "CacheFirst",

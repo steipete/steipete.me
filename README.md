@@ -35,6 +35,8 @@ The proxy serves Markdown on steipete.md and for explicit `Accept: text/markdown
 
 [Page scripts](src/scripts/page.ts) initialize and dispose handlers across Astro transitions. The [early theme script](public/toggle-theme.js) runs before paint to prevent a flash. J or Right opens the next article, K or Left opens the previous one, and Escape closes the mobile menu. Editing fields and code-block scrolling retain normal keyboard behavior. If the optional back button cannot read session storage, it links to the home page.
 
+The production site registers a service worker. Once it controls a tab, it saves up to 50 visited HTML pages for up to seven days and tries the network first on each visit. Versioned scripts and styles are cached as needed so a worker update can still serve recently saved pages. To verify offline reading, use `pnpm run preview`, reload after activation, open an article, then go offline and reload it. Unvisited pages, Markdown requests and full-text search require a connection.
+
 ## Dependency policy
 
 CI checks current Node 24 and 26 releases. Corepack 0.37 requires at least 24.15 on the 24.x line. The site retains a Node 24.0 minimum.
