@@ -39,6 +39,12 @@ const socialImageURL = new URL(ogImage, Astro.url);
     <meta name="viewport" content="width=device-width" />
     <meta name="view-transition" content="same-origin" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    {import.meta.env.PROD && (
+      <>
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <script is:inline defer src="/registerSW.js"></script>
+      </>
+    )}
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 

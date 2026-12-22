@@ -50,3 +50,20 @@ test("the offline cache includes the manifest icons", async () => {
   const worker = await readFile("dist/sw.js", "utf8");
   for (const { src } of manifest.icons) assert.ok(worker.includes(src), src);
 });
+
+test("production pages register the worker without precaching every article and image", async () => {
+  const html = await readFile("dist/index.html", "utf8");
+  assert.match(html, /<link [^>]*rel="manifest"[^>]*href="\/manifest\.webmanifest"/);
+  assert.match(html, /<script [^>]*src="\/registerSW\.js"/);
+  const registration = await readFile("dist/registerSW.js", "utf8");
+  assert.match(registration, /serviceWorker\.register\(/);
+  const worker = await readFile("dist/sw.js", "utf8");
+  assert.ok(worker.includes("toggle-theme.js"));
+  assert.ok(worker.includes("visited-pages"));
+  assert.ok(worker.includes("page-assets"));
+  const stylesheet = html.match(/href="(\/_astro\/[^"]+\.css)"/);
+  assert.ok(stylesheet);
+  assert.ok(!worker.includes(stylesheet[1].slice(1)));
+  assert.ok(!worker.includes("finding-my-spark-again"));
+  assert.ok(!worker.includes("index.png"));
+});

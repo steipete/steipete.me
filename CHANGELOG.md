@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Register the offline reader and cache recently visited pages without downloading the full archive on first visit. Retain recently used scripts and styles across worker updates.
 - Keep numbered archive navigation on screen on mobile and fix broken post, tag and search links in Astro preview.
 - Update lint-staged to 17.7.1 after the 48-hour cooldown.
 - Keep article back links usable and prevent navigation errors when the browser blocks session storage.
