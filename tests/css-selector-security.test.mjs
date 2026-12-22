@@ -27,3 +27,11 @@ test("SVG selector serialization handles deep nesting without stack overflow", (
   }
   assert.equal(stringify(selector), nestedSelector);
 });
+
+test("the SVG optimizer still applies descendant selectors through its DOM adapter", () => {
+  const { optimize } = astroRequire("svgo");
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><style>.logo path{fill:#ff0000}</style><g class="logo"><path d="M0 0h10v10H0z"/></g></svg>';
+  const { data } = optimize(svg);
+  assert.match(data, /<path[^>]*fill:red/);
+});
