@@ -17,6 +17,13 @@ export async function initializeSearch(
       element: root,
       showSubResults: true,
       showImages: false,
+      processResult(result) {
+        // Pagefind strips index.html but leaves a slash that Astro preview rejects.
+        for (const link of [result, ...(result.sub_results ?? [])]) {
+          link.url = link.url.replace(/^(\/posts\/[^?#]+)\/(?=[?#]|$)/, "$1");
+        }
+        return result;
+      },
       translations: { placeholder: "Search posts, e.g. 'Swift concurrency'" },
     });
     signal.addEventListener("abort", () => search.destroy(), { once: true });
