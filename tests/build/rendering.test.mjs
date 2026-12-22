@@ -60,6 +60,7 @@ test("production pages register the worker without precaching every article and 
   const worker = await readFile("dist/sw.js", "utf8");
   assert.ok(worker.includes("toggle-theme.js"));
   assert.ok(worker.includes("visited-pages"));
+  assert.ok(worker.includes("cacheKeyWillBeUsed"));
   assert.ok(worker.includes("page-assets"));
   const stylesheet = html.match(/href="(\/_astro\/[^"]+\.css)"/);
   assert.ok(stylesheet);

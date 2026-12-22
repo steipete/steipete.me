@@ -101,6 +101,9 @@ export default defineConfig({
             handler: "NetworkFirst",
             options: {
               cacheName: "visited-pages",
+              // Use the same headerless key as URL-based eviction. Astro transitions and
+              // reloads send different Accept headers for the same HTML document.
+              plugins: [{ cacheKeyWillBeUsed: async ({ request }) => request.url }],
               expiration: { maxEntries: 50, maxAgeSeconds: 7 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [200] },
             },
