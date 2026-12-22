@@ -1,4 +1,5 @@
 ---
+import { getPath } from "@/utils/getPath";
 import postFilter from "@/utils/postFilter";
 import { getCollection } from "astro:content";
 import type { GetStaticPathsOptions } from "astro";
@@ -17,7 +18,7 @@ const { data: posts, currentPage, lastPage } = page;
 ---
 
 <Layout title={`Page ${currentPage} | ${SITE.title}`} description={SITE.desc}>
-  <section class="py-8">
+  <section class="w-full wrap-anywhere py-8">
     <h1 class="text-4xl font-bold tracking-tight mb-10">Latest Posts</h1>
 
     <div class="space-y-12">
@@ -25,7 +26,7 @@ const { data: posts, currentPage, lastPage } = page;
         posts.map((post) => (
           <article class="border-b border-border pb-8 last:border-0">
             <h2 class="text-2xl font-semibold leading-tight mb-2">
-              <a href={`/posts/${post.id}/`} class="hover:text-primary">
+              <a href={getPath(post.id, post.filePath)} class="hover:text-primary">
                 {post.data.title}
               </a>
             </h2>
@@ -40,7 +41,7 @@ const { data: posts, currentPage, lastPage } = page;
 
             <div>
               <a
-                href={`/posts/${post.id}/`}
+                href={getPath(post.id, post.filePath)}
                 class="text-primary font-medium hover:underline"
               >
                 Read more →
@@ -51,12 +52,12 @@ const { data: posts, currentPage, lastPage } = page;
       }
     </div>
 
-    <div class="flex justify-center mt-10 gap-2">
+    <nav aria-label="Pagination" class="mt-10 flex flex-wrap justify-center gap-2">
       {
         currentPage > 1 && (
           <a
             href={`/page/${currentPage - 1}`}
-            class="px-4 py-2 bg-secondary rounded-md hover:bg-accent"
+            class="px-4 py-2 whitespace-nowrap hover:text-accent"
           >
             ← Previous
           </a>
@@ -67,11 +68,8 @@ const { data: posts, currentPage, lastPage } = page;
         Array.from({ length: lastPage }).map((_, i) => (
           <a
             href={`/page/${i + 1}`}
-            class={`px-4 py-2 rounded-md ${
-              currentPage === i + 1
-                ? "bg-primary text-primary-foreground"
-                : "bg-secondary hover:bg-accent"
-            }`}
+            aria-current={currentPage === i + 1 ? "page" : undefined}
+            class="px-4 py-2 hover:text-accent aria-[current=page]:font-bold aria-[current=page]:underline"
           >
             {i + 1}
           </a>
@@ -82,12 +80,12 @@ const { data: posts, currentPage, lastPage } = page;
         currentPage < lastPage && (
           <a
             href={`/page/${currentPage + 1}`}
-            class="px-4 py-2 bg-secondary rounded-md hover:bg-accent"
+            class="px-4 py-2 whitespace-nowrap hover:text-accent"
           >
             Next →
           </a>
         )
       }
-    </div>
+    </nav>
   </section>
 </Layout>

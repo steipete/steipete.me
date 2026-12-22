@@ -23,11 +23,30 @@ test("Markdown and legacy listings keep a near-midnight post on its Los Angeles 
   let found = false;
   for await (const path of glob("dist/page/*/index.html")) {
     const { document } = new JSDOM(await readFile(path, "utf8")).window;
-    const link = document.querySelector(`article h2 a[href="/posts/${slug}/"]`);
+    const link = document.querySelector(`article h2 a[href="/posts/${slug}"]`);
     if (!link) continue;
     assert.equal(link.closest("article").querySelector("time").textContent.trim(), "5 May, 2014");
     found = true;
     break;
   }
   assert.ok(found, "post must occur in the legacy all-years list");
+});
+
+test("generated navigation uses slashless routes and wraps long page lists", async () => {
+  const doc = async (file) => new JSDOM(await readFile(file, "utf8")).window.document;
+  const home = await doc("dist/index.html");
+  assert.ok(home.querySelector('a[href="/posts"]'));
+  assert.equal(home.querySelector('a[href="/posts/"]'), null);
+  const tags = (await doc("dist/tags/index.html")).querySelectorAll('a[href^="/tags/"]');
+  assert.ok(tags.length);
+  for (const link of tags) assert.ok(!link.href.endsWith("/"), link.href);
+  for await (const path of glob("dist/page/*/index.html")) {
+    const document = await doc(path);
+    const nav = document.querySelector('nav[aria-label="Pagination"]');
+    assert.ok(nav?.classList.contains("flex-wrap"), path);
+    assert.equal(nav.querySelectorAll('[aria-current="page"]').length, 1);
+    for (const link of document.querySelectorAll("article a")) {
+      assert.ok(!link.href.endsWith("/"), link.href);
+    }
+  }
 });

@@ -168,7 +168,8 @@ test("reading progress is finite on short pages and clamps overscroll", (t) => {
 
 function searchFactory(root, record) {
   return class Search {
-    constructor() {
+    constructor(options) {
+      record.processResult = options.processResult;
       record.created++;
       root.innerHTML =
         '<input class="pagefind-ui__search-input"><button type="button" class="pagefind-ui__search-clear"><span>Clear</span></button>';
@@ -183,6 +184,25 @@ function searchFactory(root, record) {
     }
   };
 }
+
+test("search result links match Astro routes and keep heading fragments", async (t) => {
+  const dom = createDOM('<div id="pagefind-search"></div>', "https://example.test/search");
+  t.after(() => dom.window.close());
+  const root = dom.window.document.querySelector("#pagefind-search");
+  const record = { created: 0, terms: [] };
+  const scope = new dom.window.AbortController();
+  t.after(() => scope.abort());
+  await initializeSearch(root, scope.signal, async () => searchFactory(root, record));
+  const result = record.processResult({
+    url: "/posts/article/",
+    sub_results: [{ url: "/posts/article/#section" }, { url: "/posts/article/?q=test#section" }],
+  });
+  assert.equal(result.url, "/posts/article");
+  assert.deepEqual(
+    result.sub_results.map((item) => item.url),
+    ["/posts/article#section", "/posts/article?q=test#section"],
+  );
+});
 
 test("search restores the URL query, clears it without losing other parameters, and disposes UI", async (t) => {
   const dom = createDOM(

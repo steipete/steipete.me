@@ -10,7 +10,12 @@ declare module "remark-collapse" {
 
 // The Pagefind UI package currently ships no declarations.
 declare module "@pagefind/default-ui" {
+  interface SearchResult {
+    url: string;
+    sub_results?: { url: string }[];
+  }
   interface Options {
+    processResult?: (result: SearchResult) => SearchResult;
     element: string | HTMLElement;
     showSubResults?: boolean;
     showImages?: boolean;

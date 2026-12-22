@@ -23,7 +23,7 @@ Run `pnpm run check` and `pnpm run build:check` before submitting changes. Test 
 
 Posts live in `src/content/blog/`. See [AGENTS.md](AGENTS.md) for contribution conventions, [the schema](src/content.config.ts) for frontmatter and [video embeds](docs/YOUTUBE.MD) for shortcodes. Site settings live in `src/config.ts`, social and sharing links in `src/constants.ts`.
 
-Drafts stay private. Scheduled posts appear within the configured 15-minute margin. Development also previews future posts. Unlisted posts are accessible directly and excluded from listings and search. Legacy article URLs redirect to canonical pages. The all-years list keeps pagination under `/page/N`.
+Drafts stay private. Scheduled posts appear within the configured 15-minute margin. Development also previews future posts. Unlisted posts are accessible directly and excluded from listings and search. Legacy article URLs redirect to canonical pages. The all-years list keeps pagination under `/page/N` and wraps page numbers on narrow screens. Generated post, tag and search links omit the trailing slash to work directly in Astro preview and on Vercel.
 
 Dates use the post’s timezone or the site default. Archives and the homepage year cutoff use publication dates even when cards show an update. Sitemap recency uses the current UTC year.
 

@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Keep numbered archive navigation on screen on mobile and fix broken post, tag and search links in Astro preview.
+- Update lint-staged to 17.7.1 after the 48-hour cooldown.
 - Keep article back links usable and prevent navigation errors when the browser blocks session storage.
 - Refresh Astro, Markdown, Vercel Functions, social image generation, pnpm, and CI tools. Keep Commitizen on 5.0.1 for Node 24.0 compatibility. Thanks @dependabot. (#310)
 
