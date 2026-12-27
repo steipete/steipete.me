@@ -22,7 +22,7 @@
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/markdown-remark": "^7.4.0",
-    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/mdx": "^8.2.1",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@ibm/plex-mono": "^2.5.0",
@@ -33,7 +33,7 @@
     "@vercel/functions": "^3.13.0",
     "@vercel/speed-insights": "^2.1.1",
     "@vite-pwa/astro": "^2.0.5",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "dayjs": "^1.11.23",
     "lodash.kebabcase": "^4.1.1",
     "pagefind": "^1.6.0",
@@ -54,8 +54,8 @@
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "lint-staged": "^17.7.1",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0"
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0"
   },
   "lint-staged": {
     "*.{js,ts,tsx,json}": [

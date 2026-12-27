@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Update Astro to 7.5.3, MDX to 8.2.1, Oxfmt and Oxlint. Thanks @dependabot (#316).
 - Update the SVG optimizer’s transitive domutils dependency to 4.1.2 to address six advisories.
 - Register the offline reader and cache recently visited pages without downloading the full archive on first visit. Retain recently used scripts and styles across worker updates.
 - Keep numbered archive navigation on screen on mobile and fix broken post, tag and search links in Astro preview.
